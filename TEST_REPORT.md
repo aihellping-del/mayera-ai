@@ -2013,3 +2013,14 @@ FAKE-INSTALL PROOF: neeche addendum me (stub + live).
 SACHAAI: emotional lehja asal me kaisa lagta hai aur
 chehre ke rang laptop par kaise dikhte hain, ye owner ke
 restart karke sunne/dekhne se hi pakka hoga.
+FAKE-INSTALL PROOF (v3.40.0 addendum): stub stage - ek
+nakli v3.39.0 install (badli hui 11 files me purana nakli
+content + mayera_memory.db/key.dat sentinel) ke updater
+ko local naye ped se stub-fetch par chalaya gaya: "Update
+ho gaya! JARVIS ab v3.40.0 hai.", saari 11 badli files
+byte-identical, dono sentinel byte-identical. Push
+(feature commit 0126000a) ke baad live stage: ek taaza
+nakli v3.39.0 install LIVE GitHub channel se asal updater
+se update hua - "Update ho gaya! JARVIS ab v3.40.0 hai.",
+badli hui files byte-identical, dono sentinel
+byte-identical.
