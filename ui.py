@@ -123,20 +123,18 @@ def open_ui_later(url, delay=1.2):
 
 
 # ------------------------------------------------------------------
-# Robot Dost (v3.36): kone wali chhoti robot window.
+# Robot Dost (v3.36-v3.40) - v3.40.1 me HATA DIYA GAYA.
 #
-# Owner ki pasand ka chhota robot (dashboard/robot.html) ek alag
-# chhoti Chrome --app window me screen ke neeche-dayein kone me
-# rehta hai aur JARVIS ki haalat (bol/sun/soch) par react karta
-# hai. MAYERA_NO_ROBOT=1 se band. Har nakami sirf log hoti
-# hai; robot ki wajah se JARVIS kabhi nahi rukta.
-#
-# v3.37 - robot hi JARVIS hai (owner: "Agent RoBot Chaiye
-# tha"): robot page ab khud voice client hai (mic + /ws +
-# Gemini playback usi window me), isliye default launch me
-# SIRF robot khulta hai, badi HUD nahi. Gear button se HUD
-# on-demand khulti hai (POST /open-hud). MAYERA_ROBOT_ONLY=0
-# par purana launch (HUD + robot + minimize watcher).
+# Owner ka seedha order (2026-12-08): "Robot wala ye chhota
+# window hata do". Isliye v3.40.1 se robot window kabhi nahi
+# khulti: launch hamesha seedha badi HUD se hota hai, aur
+# neeche ke saare robot launcher hamesha-band (permanent
+# 'off') hain - MAYERA_NO_ROBOT / MAYERA_ROBOT_ONLY env ka
+# ab koi asar nahi. Robot files (dashboard/robot.html/
+# robot.js/robot.css) repo me bina istemal ke padi hain;
+# koi code raasta unhe khol nahi sakta. Robot ki jagah HUD
+# ke beech me Stonic-style holographic chehra hai (v3.40.1,
+# dashboard/index.html ka .holo-face).
 # ------------------------------------------------------------------
 
 ROBOT_W = 280
@@ -236,71 +234,42 @@ def _pin_robot_topmost():
 
 
 def open_robot(url, finder=None, popen=None, pin=None):
-    """Robot window kholo; returns 'off' | 'skip' | 'app:chrome'.
-    Tab kabhi nahi khulta - robot sirf --app window me rehta hai,
-    Chrome na mile to robot chup-chaap skip ho jata hai."""
-    if os.environ.get("MAYERA_NO_ROBOT") == "1":
-        return "off"
-    if os.environ.get("MAYERA_NO_APP_UI") == "1":
-        return "skip"
-    name, exe = (finder or _app_browser)()
-    if not exe:
-        return "skip"
-    args = [exe, f"--app={url}",
-            f"--window-size={ROBOT_W},{ROBOT_H}"]
-    size = _screen_size()
-    if size:
-        x, y = robot_window_pos(size[0], size[1])
-        args.append(f"--window-position={x},{y}")
-    try:
-        (popen or subprocess.Popen)(
-            args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except Exception:  # noqa: BLE001 - robot fail = JARVIS fail nahi
-        return "skip"
-    if pin is None:
-        threading.Thread(target=_pin_robot_topmost,
-                         daemon=True).start()
-    else:
-        pin()
-    return f"app:{name}"
+    """v3.40.1: robot window HATA di gayi hai (owner ka order).
+
+    Hamesha 'off' - koi window kabhi nahi khulti, Chrome
+    dhoondha hi nahi jata, popen kabhi nahi chalta. Signature
+    purana rakha hai taaki koi purana caller crash na kare;
+    finder/popen/pin ab sirf naam ke hain."""
+    return "off"
 
 
 def open_robot_later(base_url, delay=2.5, on_result=None):
-    """Startup ke thodi der baad robot window (fail-soft).
-    `on_result(mode)` diya ho to asal launch mode ke saath
-    bulaya jata hai - v3.37 ka robot-only launch is par
-    HUD-fallback ka faisla karta hai."""
-    def _open():
-        mode = "skip"
+    """v3.40.1: robot window hati - koi Timer nahi lagta,
+    koi window nahi khulti. `on_result` diya ho to use turant
+    'off' bata diya jata hai (fail-soft), taaki purana caller
+    latka na rahe."""
+    if on_result is not None:
         try:
-            mode = open_robot(base_url.rstrip("/") +
-                              "/static/robot.html")
-            if mode.startswith("app:"):
-                print("  Robot Dost kone wali window me aa gaya "
-                      "hai.", flush=True)
+            on_result("off")
         except Exception:  # noqa: BLE001
-            mode = "skip"
-        if on_result is not None:
-            try:
-                on_result(mode)
-            except Exception:  # noqa: BLE001
-                pass
-    threading.Timer(delay, _open).start()
+            pass
+    return None
 
 
 def robot_only_enabled(env=None):
-    """v3.37 ka default launch faisla: sirf robot window.
+    """v3.40.1: robot-only launch khatm - hamesha False.
 
-    MAYERA_ROBOT_ONLY=0 -> purana launch (HUD bhi khulegi).
-    MAYERA_NO_ROBOT=1 -> robot band hai, robot-only ka koi
-    matlab nahi (HUD hi chalegi)."""
-    env = os.environ if env is None else env
-    return (env.get("MAYERA_ROBOT_ONLY") != "0"
-            and env.get("MAYERA_NO_ROBOT") != "1")
+    Launch ka ek hi raasta hai: seedha badi HUD. MAYERA_
+    ROBOT_ONLY / MAYERA_NO_ROBOT env ab kuch nahi badalte."""
+    return False
 
 
 # ------------------------------------------------------------------
-# HUD auto-minimize (v3.36.1): badi window screen se HIDE ho,
+# HUD auto-minimize (v3.36.1; v3.40.1 me BAND - auto_minimize_
+# enabled() ab hamesha False hai, kyunki robot hat gaya aur
+# HUD hi ekmatra window hai. Neeche ka code bina istemal ke
+# rakha hai, sirf itihas ke liye.)
+# (v3.36.1) badi window screen se HIDE ho,
 # band NAHI. Owner ki order: "Badi window hata do - sirf robot
 # dikhe". Lekin HUD page hi voice client hai (mic, WebSocket,
 # audio, START button sab usi me hai) - use band karna matlab
@@ -327,10 +296,12 @@ _hud_mode = {"mode": None}   # open_ui_later asal mode yahan note karta hai
 
 
 def auto_minimize_enabled(env=None):
-    """MAYERA_NO_AUTO_MINIMIZE=1 ya tab mode ho to band."""
-    env = os.environ if env is None else env
-    return (env.get("MAYERA_NO_AUTO_MINIMIZE") != "1"
-            and env.get("MAYERA_NO_APP_UI") != "1")
+    """v3.40.1: hamesha False. Auto-minimize sirf isliye tha
+    ki screen par sirf robot dikhe; robot hatne ke baad HUD
+    hi ekmatra window hai - use chhupana matlab JARVIS hi
+    gayab. Watcher/minimize wale hisse neeche bina istemal
+    ke pade hain (koi unhe shuru nahi karta)."""
+    return False
 
 
 def _show_window_minimize(hwnd):

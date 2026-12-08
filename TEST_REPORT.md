@@ -2024,3 +2024,68 @@ nakli v3.39.0 install LIVE GitHub channel se asal updater
 se update hua - "Update ho gaya! JARVIS ab v3.40.0 hai.",
 badli hui files byte-identical, dono sentinel
 byte-identical.
+
+v3.40.1 "No Robot Window" (2026-12-08) - robot hata,
+Stonic-style holographic chehra HUD me
+Owner ka seedha order: "Robot wala ye chhota window hata
+do" + "stonicai.com ESKA WALA LAGA DO". Isliye:
+- ui.py: robot launcher hamesha-band - open_robot har
+  haal me 'off' (Chrome dhoondha hi nahi jata, popen
+  kabhi nahi), open_robot_later koi Timer nahi lagata
+  (on_result ko turant 'off'), robot_only_enabled har
+  env par hamesha False (MAYERA_ROBOT_ONLY/MAYERA_NO_
+  ROBOT ab bina asar). MAYERA_ROBOT_ONLY=0 wala purana
+  launch hi ab ekmatra launch hai.
+- main.py: launch branch seedha ui_mod.open_ui_later
+  (url) - koi robot koshish nahi, koi fallback-to-robot
+  nahi. POST /open-hud route hata diya (uska ekmatra
+  caller robot ka gear button tha). /robot-status
+  read-only aaina barkarar (koi window nahi kholta).
+- ui.py auto_minimize_enabled hamesha False: minimize
+  sirf robot ko jagah dene ke liye tha; ab HUD hi
+  ekmatra window hai, wo khuli rehti hai. Watcher/
+  minimize code bina istemal ke rakha hai.
+- dashboard/index.html + styles.css: robot ki jagah
+  HUD ke beech me .holo-face - apni khud ki SVG line-
+  art holographic ladki-chehra (behti baal ki lehrein,
+  halo ring, circuit bindu; kisi bahari/Stonic photo
+  ki copy NAHI, koi bahari image NAHI). Rang/dhadkan
+  v3.40 ke usi nizam se (app.js setState -> body[data-
+  state] + body[data-mood]): sunna = cyan tez, bolna =
+  rainbow (holoRainbow hue-rotate), soch/gambhir =
+  shaant thahra, khush = sunehra, udaas = naram neela
+  dheemi dhadkan (3.4s). System Core nodes (MEMORY/
+  SKILLS/EMOTION/SETTINGS) chehre ke chaaro taraf
+  barkarar. SIRF visual - koi naya tool/awaaz nahi,
+  declarations 49 hi, ek hi /ws dono clients me.
+- Robot files (dashboard/robot.html/robot.js/robot.css)
+  repo/manifest me bina istemal ke rakhi hain - koi
+  code raasta unhe khol nahi sakta.
+TESTS: test_v401_no_robot.py NAYA - 41/41: robot_only
+har env par False; open_robot 'off' + popen/pin/finder
+kabhi nahi; open_robot_later koi Timer nahi + on_result
+'off'; auto-minimize hamesha band + watcher None; main.py
+me open_robot/robot_only/open-hud kuch nahi, launch
+open_ui_later se; HUD voice client (/ws + getUserMedia
++ START) akshunna; #holoFace + apni SVG + state/mood
+CSS wiring saari; version 3.40.1. test_robot_pet
+76/76 - v3.40.1 se badle launch checks: section 2
+(open_robot ab har haal me 'off'; purane '--app URL'/
+'--window-size' window-khulne wale 2 check hata kar
+'off' wale check), section 4 (main robot NAHI bulata),
+section 6 (auto-minimize default band; main watcher
+NAHI bulata; 1 naya check), section 7 (/open-hud gaya;
+robot-only matrix har env par False + sirf-HUD; open_
+robot_later turant 'off'; version pin 3.40.1). Robot
+files ke andar ke voice-engine checks itihas ke taur
+par waise hi hain - koi bartav check kamzor nahi kiya.
+Regression: test_v40_emotional 45/45 stub + 45/45 asal
+SDK, test_v39_voice 28/28 stub + 27/27 asal SDK,
+test_v38_mouse 30/30, test_v381_capability 11/11,
+test_updater_checksums 4/4, test_chrome_only 5/5
+(venv python). node --check app.js + robot.js OK.
+py_compile main.py + ui.py OK. checksums.txt dobara
+bana (91 entries, dono pedon me).
+SACHAAI: holographic chehra asal screen par kaisa
+dikhta hai aur HUD seedha khulna owner ke laptop par
+restart ke baad hi pakka hoga.

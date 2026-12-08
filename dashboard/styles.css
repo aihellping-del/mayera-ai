@@ -323,6 +323,59 @@ body[data-mood="udaas"] .node-emo { border-color: rgba(96,150,220,.45); }
 @keyframes cnFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (max-width: 700px) { .core-nodes { display: none; } }
 
+/* ===== v3.40.1 STONIC-STYLE HOLOGRAPHIC FACE =====
+   Robot window hatne ke baad HUD ke beech me chamakta
+   holographic chehra (index.html ka .holo-face, apni SVG
+   line-art). Rang/dhadkan v3.40 ke usi nizam se: app.js ka
+   setState body[data-state] aur body[data-mood] lagata hai.
+   Sunna = cyan, bolna = rainbow, soch/gambhir = shaant
+   thahra, khush = sunehra, udaas = naram neela dheema.
+   SIRF visual - koi awaaz, koi khud-boli, koi tool nahi. */
+.holo-face {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: 188px; height: 244px; pointer-events: none;
+  transform: translate(-50%, -54%);
+  color: #22d3ee; opacity: .92;
+  filter: drop-shadow(0 0 14px rgba(34,211,238,.55)) drop-shadow(0 0 44px rgba(59,130,246,.30));
+  transition: color .5s ease, opacity .5s ease;
+  animation: holoBreathe 5s ease-in-out infinite;
+}
+.holo-face .hf-halo { transform-origin: 100px 112px; animation: spin 26s linear infinite; }
+@keyframes holoBreathe {
+  0%, 100% { transform: translate(-50%, -54%) scale(1); }
+  50% { transform: translate(-50%, -55.5%) scale(1.015); }
+}
+/* sunna: cyan, tez aur saaf dhadkan */
+body[data-state="listening"] .holo-face {
+  color: #22d3ee; opacity: 1;
+  filter: drop-shadow(0 0 18px rgba(34,211,238,.8)) drop-shadow(0 0 52px rgba(59,130,246,.4));
+  animation-duration: 2.2s;
+}
+/* bolna: rainbow accent - rang ghumta rehta hai */
+body[data-state="speaking"] .holo-face { animation: holoRainbow 2.8s linear infinite; }
+@keyframes holoRainbow {
+  0% { transform: translate(-50%, -54%) scale(1.02); filter: hue-rotate(0deg) drop-shadow(0 0 18px rgba(34,211,238,.7)); }
+  50% { transform: translate(-50%, -55%) scale(1.035); filter: hue-rotate(180deg) drop-shadow(0 0 22px rgba(168,85,247,.7)); }
+  100% { transform: translate(-50%, -54%) scale(1.02); filter: hue-rotate(360deg) drop-shadow(0 0 18px rgba(34,211,238,.7)); }
+}
+/* soch / gambhir: shaant, thahra hua, koi dhadkan nahi */
+body[data-state="thinking"] .holo-face {
+  animation: none; color: #7dd3fc; opacity: .8;
+  filter: drop-shadow(0 0 10px rgba(125,211,252,.45));
+}
+/* khush: sunehra mood (mood ke niyam state ke baad - mood jeet-ta hai) */
+body[data-mood="khush"] .holo-face {
+  color: #f5c542;
+  filter: drop-shadow(0 0 16px rgba(245,197,66,.65)) drop-shadow(0 0 46px rgba(245,158,11,.35));
+}
+/* udaas: naram neela, bahut dheemi dhadkan */
+body[data-mood="udaas"] .holo-face {
+  color: #6096dc; opacity: .78;
+  filter: drop-shadow(0 0 12px rgba(96,150,220,.55)) drop-shadow(0 0 38px rgba(59,110,200,.3));
+  animation: holoBreathe 3.4s ease-in-out infinite;
+}
+@media (max-width: 700px) { .holo-face { width: 148px; height: 192px; } }
+
 .wave i { background: linear-gradient(180deg, #67e8f9, #a3e635, #f59e0b, #f472b6); }
 .controls .btn-start { background: linear-gradient(#050505, #050505) padding-box, linear-gradient(135deg, #22d3ee, #a3e635, #f59e0b, #ec4899, #8b5cf6) border-box; box-shadow: 0 0 34px rgba(163,230,53,.35), 0 0 70px rgba(34,211,238,.25); }
 .hint { color: rgba(255,255,255,.55); text-shadow: none; }

@@ -56,6 +56,61 @@
     <!-- Neon energy orb (no face in this theme) -->
     <div class="orb-wrap" id="orbWrap">
       <canvas id="pcanvas" width="440" height="440"></canvas>
+      <!-- Stonic-style holographic character (v3.40.1): robot
+           window hatne ke baad uski jagah HUD ke beech me ye
+           asal, yahin bani hui (apni SVG line-art) holographic
+           ladki-chehra hai - kisi bahari photo ki copy nahi.
+           Rang aur dhadkan body[data-state] + body[data-mood]
+           se banti hai (app.js ke setState se): sunna = cyan,
+           bolna = rainbow, khush = sunehra, udaas = naram
+           neela dheema, soch/gambhir = shaant thahra. SIRF
+           visual - isse koi awaaz/tool nahi banta. -->
+      <div class="holo-face" id="holoFace" aria-hidden="true">
+        <svg viewBox="0 0 200 260" width="100%" height="100%" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="holoHair" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#67e8f9"/>
+              <stop offset=".55" stop-color="#38bdf8"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+            <radialGradient id="holoGlow" cx=".5" cy=".42" r=".55">
+              <stop offset="0" stop-color="#22d3ee" stop-opacity=".20"/>
+              <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="112" r="86" fill="url(#holoGlow)"/>
+          <circle class="hf-halo" cx="100" cy="112" r="80" stroke="currentColor" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 9"/>
+          <!-- behti hui baal ki lehrein (apni rekha-kala) -->
+          <g stroke="url(#holoHair)" stroke-width="3" stroke-linecap="round" opacity=".85">
+            <path d="M62 58 C38 84 34 128 44 168 C49 190 44 214 34 232"/>
+            <path d="M76 44 C54 74 50 122 58 164 C63 192 58 214 52 234"/>
+            <path d="M138 58 C162 84 166 128 156 168 C151 190 156 214 166 232"/>
+            <path d="M124 44 C146 74 150 122 142 164 C137 192 142 214 148 234"/>
+            <path d="M84 34 C92 24 108 24 116 34"/>
+          </g>
+          <!-- kandhe/gala -->
+          <path d="M100 196 C100 210 84 216 66 224 C52 230 44 240 42 252 M100 196 C100 210 116 216 134 224 C148 230 156 240 158 252" stroke="currentColor" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+          <!-- chehra -->
+          <path d="M100 46 C124 46 134 66 133 92 C132 118 122 150 100 158 C78 150 68 118 67 92 C66 66 76 46 100 46 Z" stroke="currentColor" stroke-width="2.4" fill="rgba(56,189,248,.05)"/>
+          <!-- bhavein -->
+          <path d="M76 88 C82 83 92 83 97 87 M103 87 C108 83 118 83 124 88" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <!-- aankhein: aakar + chamakti putli -->
+          <g stroke="currentColor" stroke-width="2">
+            <path d="M75 99 C81 92 93 92 98 99 C92 105 81 105 75 99 Z"/>
+            <path d="M102 99 C107 92 119 92 125 99 C119 105 108 105 102 99 Z"/>
+          </g>
+          <circle cx="86.5" cy="99" r="3.2" fill="currentColor"/>
+          <circle cx="113.5" cy="99" r="3.2" fill="currentColor"/>
+          <!-- naak + honth -->
+          <path d="M100 104 C99 112 97 118 95 122 C97 125 101 125 103 124" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+          <path class="hf-lips" d="M88 136 C93 131 98 133 100 136 C102 133 107 131 112 136 C107 142 93 142 88 136 Z" stroke="#f0abfc" stroke-width="1.8"/>
+          <!-- baalon me chhote circuit bindu -->
+          <g fill="currentColor" opacity=".7">
+            <circle cx="47" cy="120" r="1.8"/><circle cx="55" cy="176" r="1.8"/>
+            <circle cx="153" cy="120" r="1.8"/><circle cx="145" cy="176" r="1.8"/>
+          </g>
+        </svg>
+      </div>
       <div class="ring ring-1"></div>
       <div class="ring ring-2"></div>
       <div class="ring ring-3"></div>
