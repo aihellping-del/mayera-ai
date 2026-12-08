@@ -263,6 +263,66 @@ body[data-state="error"] .voice-line {
   0%, 100% { transform: scaleX(.78); filter: brightness(.85); }
   50% { transform: scaleX(1); filter: brightness(1.25); }
 }
+/* ===== v3.40 EMOTIONAL CORE (Stonic-style) =====
+   Mood ka rang: server har status ke saath asal pehchana
+   gaya mood bhejta hai ('khush'/'udaas'/''), app.js use
+   body[data-mood] me rakhta hai. Ye SIRF visual hai -
+   isse koi awaaz ya khud-boli nahi banti. */
+body[data-mood="khush"] .voice-line {
+  background: linear-gradient(90deg, rgba(245,197,66,0), #f5c542 28%, #fff3c4 50%, #f5c542 72%, rgba(245,197,66,0));
+  box-shadow: 0 0 16px rgba(245,197,66,.85), 0 0 42px rgba(245,197,66,.4);
+}
+body[data-mood="udaas"] .voice-line {
+  background: linear-gradient(90deg, rgba(96,150,220,0), #6096dc 28%, #cfe4ff 50%, #6096dc 72%, rgba(96,150,220,0));
+  box-shadow: 0 0 14px rgba(96,150,220,.7), 0 0 36px rgba(96,150,220,.35);
+  animation-duration: 3.4s; /* udaasi me dheemi dhadkan */
+}
+body[data-mood="khush"] #pcanvas { filter: brightness(1.14) saturate(1.18); }
+body[data-mood="udaas"] #pcanvas { filter: brightness(.82) saturate(.72); }
+/* gambhir/soch wali haalat: line shaant aur thahri hui */
+body[data-state="thinking"] .voice-line { animation-duration: 2.8s; }
+
+/* System Core nodes - core ke chaaro taraf tairte hue */
+.core-nodes {
+  position: absolute; left: 50%; top: 42%;
+  width: min(680px, 94vw); height: 470px;
+  transform: translate(-50%, -50%);
+  pointer-events: none; z-index: 1;
+}
+.core-nodes::before { /* halki orbit ring */
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 470px; height: 470px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(255,255,255,.08);
+}
+.cnode {
+  position: absolute; display: flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(8,10,18,.52); backdrop-filter: blur(6px);
+  color: rgba(255,255,255,.82); font-family: inherit;
+  font-size: 10.5px; letter-spacing: 2px;
+  animation: cnFloat 5.2s ease-in-out infinite;
+}
+.cnode em { font-style: normal; letter-spacing: .4px; color: rgba(255,255,255,.55); font-size: 10.5px; }
+.cnode .cn-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; box-shadow: 0 0 8px currentColor; }
+.node-mem  { left: 0;  top: 12%;  pointer-events: auto; cursor: pointer; }
+.node-mem .cn-dot  { background: #f0abfc; color: #f0abfc; }
+.node-skill { right: 0; top: 12%; animation-delay: -1.3s; }
+.node-skill .cn-dot { background: #22d3ee; color: #22d3ee; }
+.node-emo  { left: 2%;  bottom: 10%; animation-delay: -2.6s; }
+.node-emo .cn-dot  { background: #a3e635; color: #a3e635; }
+.node-set  { right: 2%; bottom: 10%; animation-delay: -3.9s; pointer-events: auto; cursor: pointer; }
+.node-set .cn-dot  { background: #f59e0b; color: #f59e0b; }
+button.cnode:hover { border-color: rgba(255,255,255,.45); }
+/* EMOTION node ka rang asal mood se */
+body[data-mood="khush"] .node-emo .cn-dot { background: #f5c542; color: #f5c542; }
+body[data-mood="khush"] .node-emo { border-color: rgba(245,197,66,.45); }
+body[data-mood="udaas"] .node-emo .cn-dot { background: #6096dc; color: #6096dc; }
+body[data-mood="udaas"] .node-emo { border-color: rgba(96,150,220,.45); }
+@keyframes cnFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (max-width: 700px) { .core-nodes { display: none; } }
+
 .wave i { background: linear-gradient(180deg, #67e8f9, #a3e635, #f59e0b, #f472b6); }
 .controls .btn-start { background: linear-gradient(#050505, #050505) padding-box, linear-gradient(135deg, #22d3ee, #a3e635, #f59e0b, #ec4899, #8b5cf6) border-box; box-shadow: 0 0 34px rgba(163,230,53,.35), 0 0 70px rgba(34,211,238,.25); }
 .hint { color: rgba(255,255,255,.55); text-shadow: none; }

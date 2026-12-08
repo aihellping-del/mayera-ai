@@ -77,7 +77,16 @@ let micLevel = 0, speakLevel = 0;
 /* UI state                                                            */
 /* ------------------------------------------------------------------ */
 let _lastStateKey = "";
-function setState(state, message) {
+function setState(state, message, mood) {
+  // v3.40: mood (server ka asal pehchana mood) body par lagta
+  // hai - CSS usi se core/line ka rang badalti hai. Sirf
+  // visual; isse koi awaaz nahi banti.
+  if (mood !== undefined && mood !== null) {
+    document.body.dataset.mood = mood || "";
+    const mv = $("cnMoodVal");
+    if (mv) mv.textContent = mood === "khush" ? "khush"
+      : mood === "udaas" ? "udaas" : "shaant";
+  }
   // v3.0: identical repeat calls (one per audio chunk) skip DOM work.
   const key = state + "|" + (message || "");
   if (key === _lastStateKey) return;
@@ -120,7 +129,7 @@ function connectWS() {
     if (typeof ev.data === "string") {
       let msg;
       try { msg = JSON.parse(ev.data); } catch { return; }
-      if (msg.type === "status") setState(msg.state, msg.message);
+      if (msg.type === "status") setState(msg.state, msg.message, msg.mood);
       else if (msg.type === "interrupted") flushPlayback();
       else if (msg.type === "ptt") pttHeld = !!msg.active;
       else if (msg.type === "confirm") showConfirm(msg.id, msg.text);
@@ -451,6 +460,18 @@ async function refreshMemPill() {
     const h = await (await fetch("/health")).json();
     $("memText").textContent = h.memory_enabled
       ? `Memory ON • ${h.memories}` : "Memory OFF";
+    // v3.40 System Core nodes: asal ginti + asal mood (/health se)
+    const cnMem = $("cnMemVal");
+    if (cnMem) cnMem.textContent = h.memory_enabled
+      ? `${h.memories} yaadein` : "band";
+    if (typeof h.mood === "string" && !callActive) {
+      // Call se pehle: pichhla yaad mood hi chehre ka rang hai
+      // (baat shuru hote hi live status mood sambhal lega).
+      document.body.dataset.mood = h.mood;
+      const mv = $("cnMoodVal");
+      if (mv) mv.textContent = h.mood === "khush" ? "khush"
+        : h.mood === "udaas" ? "udaas" : "shaant";
+    }
   } catch {}
 }
 refreshMemPill();
@@ -507,6 +528,11 @@ function closeDrawer() {
   drawer.setAttribute("aria-hidden", "true");
   refreshMemPill();
 }
+// v3.40: System Core ke MEMORY / SETTINGS nodes bhi wahi
+// Settings drawer kholte hain (wahan yaadein bhi dikhti hain).
+const cnMemBtn = $("cnMem"), cnSetBtn = $("cnSet");
+if (cnMemBtn) cnMemBtn.addEventListener("click", openDrawer);
+if (cnSetBtn) cnSetBtn.addEventListener("click", openDrawer);
 $("btnSettings").addEventListener("click", openDrawer);
 $("btnCloseDrawer").addEventListener("click", closeDrawer);
 scrim.addEventListener("click", closeDrawer);

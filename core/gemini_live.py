@@ -180,8 +180,30 @@ class GeminiLiveSession:
                 text += (
                     "\n\nPICHHLI BAAT KA HAAL: Golu pichhli baar "
                     f"{label} mehsoos kar raha tha. Aaj baat ki "
-                    "shuruaat me pyar se uska haal puchhna aur usi "
-                    "ehsaas ko dhyaan me rakhkar baat karna."
+                    "shuruaat me pyar se uska haal SIRF EK BAAR "
+                    "puchhna - baar-baar wahi haal mat puchhte "
+                    "rehna; uske jawab ke baad baat aaram se aage "
+                    "badhao aur usi ehsaas ko dhyaan me rakho."
+                )
+            # Mood history (v3.40): pichhle 48 ghante ke mood ka
+            # chhota silsila (purana -> naya), jab kam se kam do
+            # alag samay ke mood darj hon - taaki "pichhle dino
+            # tum..." wali baat record se aaye, banawat se nahi.
+            try:
+                hist = [h for h in self._store.mood_history(limit=5)
+                        if time.time() - h["created_at"] < 48 * 3600]
+            except Exception:  # noqa: BLE001 - history bonus hai
+                hist = []
+            if len(hist) >= 2:
+                seq = " -> ".join(
+                    "udaas/pareshan" if h["mood"] == "udaas"
+                    else "khush"
+                    for h in reversed(hist))
+                text += (
+                    "\n\nPICHHLE DINO KA MOOD (record se, purana "
+                    f"se naya): {seq}. Mauka lage to is silsile "
+                    "ka ek baar swabhavik zikr kar sakte ho - "
+                    "ginwana ya report ki tarah sunana mat."
                 )
             cp = self._store.get_checkpoint()
             if cp and cp.get("topic"):

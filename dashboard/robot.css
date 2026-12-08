@@ -122,6 +122,23 @@ html, body {
 /* Error par halka laal rang chehre par bhi */
 .is-error .face-screen { stroke: #e5484d; }
 
+/* ---------- v3.40 Emotional Core: mood ke rang (sirf visual) ----
+   robot.js server ke asal pehchane mood se stage par
+   mood-khush / mood-udaas class lagata hai. Khush: sunehre
+   gaal + garam core. Udaas/thaka: naram neela, dheemi bob,
+   halke gaal - saath dene wala shaant chehra. Koi awaaz ya
+   khud-boli isse nahi banti. */
+.mood-khush .cheek { opacity: 1; }
+.mood-khush .face-screen { stroke: #e8a13a; }
+.mood-khush .core { fill: #e8a13a; }
+.mood-udaas .bot-bob { animation-duration: 5.6s; }
+.mood-udaas .cheek { opacity: .22; }
+.mood-udaas .face-screen { stroke: #5b8dd9; }
+.mood-udaas .core { fill: #5b8dd9; animation-duration: 4.6s; }
+.mood-udaas .antenna-ball { fill: #7fa8d9; }
+.mood-udaas.is-listening .antenna-ball,
+.mood-udaas.is-speaking .antenna-ball { fill: #7fa8d9; }
+
 /* ---------- Controls (v3.37: robot hi client hai) ---------- */
 .status-text {
   margin-top: 6px;

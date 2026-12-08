@@ -33,6 +33,26 @@
     <div class="sidewave left" id="swLeft"></div>
     <div class="sidewave right" id="swRight"></div>
 
+    <!-- System Core (v3.40, Stonic-style): core ke chaaro taraf
+         MEMORY / SKILLS / EMOTION / SETTINGS nodes. MEMORY aur
+         SETTINGS asal hain (Settings drawer kholte hain, ginti
+         /health se aati hai); EMOTION ka rang asal pehchane
+         gaye mood se badalta hai; SKILLS ek jeevit nishan hai. -->
+    <div class="core-nodes" id="coreNodes">
+      <button class="cnode node-mem" id="cnMem" type="button" title="Yaaddaasht - Settings kholo">
+        <span class="cn-dot"></span><span class="cn-name">MEMORY</span><em id="cnMemVal">…</em>
+      </button>
+      <div class="cnode node-skill">
+        <span class="cn-dot"></span><span class="cn-name">SKILLS</span><em>taiyaar</em>
+      </div>
+      <div class="cnode node-emo">
+        <span class="cn-dot"></span><span class="cn-name">EMOTION</span><em id="cnMoodVal">shaant</em>
+      </div>
+      <button class="cnode node-set" id="cnSet" type="button" title="Settings kholo">
+        <span class="cn-dot"></span><span class="cn-name">SETTINGS</span><em>kholo</em>
+      </button>
+    </div>
+
     <!-- Neon energy orb (no face in this theme) -->
     <div class="orb-wrap" id="orbWrap">
       <canvas id="pcanvas" width="440" height="440"></canvas>

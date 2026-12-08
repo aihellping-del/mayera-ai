@@ -178,8 +178,31 @@ _last_ui_status = {"key": None, "state": "idle", "message": "",
                    "at": 0.0}
 
 
+# v3.40 Emotional Core: is session me pehchana gaya taaza mood.
+# HUD/robot ka chehra isi se rang badalta hai. Sirf visual ke
+# liye hai - isse JARVIS khud kuch bolta NAHI hai.
+_mood_state = {"mood": "", "at": 0.0}
+
+
+def _current_mood():
+    """Abhi ka mood visual/payload ke liye: pehle is session ka
+    taaza (30 min ke andar ka) pehchana mood; wo na ho to store
+    ka last_mood agar 48 ghante se purana na ho; warna ''."""
+    if _mood_state["mood"] and time.time() - _mood_state["at"] < 1800:
+        return _mood_state["mood"]
+    try:
+        mood = store.get_setting("last_mood", "")
+        age = time.time() - float(store.get_setting("last_mood_at", "0"))
+        if mood in ("udaas", "khush") and age < 48 * 3600:
+            return mood
+    except Exception:  # noqa: BLE001 - mood bonus hai, fatal nahi
+        pass
+    return ""
+
+
 async def send_ui_status(state: str, message: str = ""):
-    key = (state, message)
+    mood = _current_mood()
+    key = (state, message, mood)
     if _last_ui_status["key"] == key:
         return
     _last_ui_status["key"] = key
@@ -187,8 +210,9 @@ async def send_ui_status(state: str, message: str = ""):
     # isliye robot isi aakhri status ko /robot-status se padhta hai.
     _last_ui_status["state"] = state
     _last_ui_status["message"] = message
+    _last_ui_status["mood"] = mood
     _last_ui_status["at"] = time.monotonic()
-    await manager.send_status(state, message)
+    await manager.send_status(state, message, mood=mood)
 
 
 # voice-activity state (drives 'thinking' face + proactive timing)
@@ -302,9 +326,14 @@ async def on_user_text(text: str):
     watcher.mark_activity()
     mood = detect_mood(text)
     if mood:
+        _mood_state["mood"] = mood
+        _mood_state["at"] = time.time()
         try:
             store.set_setting("last_mood", mood)
             store.set_setting("last_mood_at", str(int(time.time())))
+            # v3.40: chhoti mood history bhi (usi store me) -
+            # pichhle dino ke ehsaas ka sachha record.
+            store.record_mood(mood)
         except Exception:  # noqa: BLE001 - mood is a bonus, never fatal
             pass
     if is_stop_command(text):
@@ -460,6 +489,9 @@ async def robot_status():
     return {
         "state": _last_ui_status.get("state") or "idle",
         "message": _last_ui_status.get("message") or "",
+        # v3.40: mood bhi aaine me - robot ka chehra isse rang
+        # badalta hai (sirf visual; koi awaaz isse nahi banti).
+        "mood": _last_ui_status.get("mood") or _current_mood(),
         "age_s": (round(time.monotonic() - at, 1) if at else None),
     }
 
@@ -489,6 +521,11 @@ async def health():
         "api_key": config.mask_key(config.get_api_key()),
         "memory_enabled": store.memory_enabled(),
         "memories": store.count_memories(),
+        # v3.40: HUD ke System Core nodes ke liye asal mood data.
+        "mood": _current_mood(),
+        "mood_history": [
+            {"mood": h["mood"], "created_at": h["created_at"]}
+            for h in store.mood_history(limit=3)],
         "proactive_enabled": store.proactive_enabled(),
         "connection_state": (live_session.state
                              if live_session is not None

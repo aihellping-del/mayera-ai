@@ -1938,3 +1938,78 @@ nakli v3.38.1 install LIVE GitHub channel se asal
 updater se PEHLI hi koshish me update hua - "Update ho
 gaya! JARVIS ab v3.39.0 hai.", badli hui files
 byte-identical, dono sentinel byte-identical.
+
+======================================================================
+v3.40.0 "Emotional Core" (2026-12-08) - Stonic-style ehsaas
+======================================================================
+Owner ki saaf haan ke baad bana ("JARVIS me yahi emotional
+style jodo" + "code edit aur test karke banao"). Stonic AI
+(Inventor Usman) wali feeling - pehle ehsaas, mood ki yaad,
+mood se rang badalta chehra - JARVIS ke apne niyamon ke
+andar. Koi naya tool NAHI (declarations ab bhi 49), koi
+khud-boli/proactivity NAHI jodi gayi.
+
+BADLAV:
+- config/settings.py: SYSTEM_INSTRUCTION me do chhote block
+  (koi rewrite nahi) - EHSAAS PEHLE, PHIR KAAM (feeling ko
+  ek line me naam/samman, phir kaam; "pehle dil, phir
+  haath") aur DER RAAT KA KHAYAL (~11 baje ke baad thaka/
+  udaas/akela lage to aur naram-dheema lehja, chhote jawab,
+  kabhi-kabhi hi aaram ki yaad - dohrana mana). KAAM KE
+  NIYAM (capability-first + Haan/Nahi gate), LEHJA, SPEED
+  RULE shabdon me akshunna (test se pakka).
+- memory/memory_store.py: mood_history table (usi SQLite
+  store me, koi nayi file nahi) + record_mood() /
+  mood_history() / last_mood_entry() - sabse naye 20 mood
+  rehte hain. v3.2 wala last_mood/last_mood_at bilkul waisa
+  hi chalta rehta hai.
+- main.py: on_user_text pehchana mood ab history me bhi
+  darj karta hai; _current_mood() (session ka taaza mood
+  30 min tak, warna last_mood 48h tak); send_ui_status har
+  status ke saath mood bhejta hai (dedupe key me bhi mood);
+  /robot-status aur /health me mood + mood_history field.
+- core/connection_manager.py: send_status(state, message,
+  mood=None) - mood ho to payload me, na ho to payload
+  bilkul purana jaisa.
+- core/gemini_live.py: PICHHLI BAAT KA HAAL ab "SIRF EK
+  BAAR" haal puchhne ki hidayat ke saath (baar-baar nahi);
+  48h ke andar 2+ mood darj hon to PICHHLE DINO KA MOOD
+  silsila (purana -> naya) instruction me jata hai.
+- dashboard (HUD): System Core nodes - MEMORY (asal ginti
+  /health se; click = Settings drawer), SKILLS, EMOTION
+  (asal mood label), SETTINGS (click = drawer) - core ke
+  chaaro taraf. Mood ka rang: khush = sunehri voice-line +
+  chamakta flow canvas; udaas = naram neeli line, dheemi
+  dhadkan (3.4s); thinking/gambhir = shaant thahri line.
+  app.js status ke msg.mood se body[data-mood] lagata hai.
+- dashboard (robot): status ke mood se stage par mood-khush
+  / mood-udaas class - khush me sunehre gaal/core, udaas
+  me naram neela + dheemi bob (5.6s) + halke gaal. SIRF
+  visual: koi dusra socket nahi (robot apne hi /ws status
+  se mood leta hai, /robot-status mirror istemal NAHI
+  hota), koi speechSynthesis/khud-boli nahi.
+
+TESTS: test_v40_emotional.py NAYA - 45/45 stub SDK par
+aur 45/45 asal SDK (google-genai) par: naye blocks +
+gate/capability/LEHJA/password-niyam akshunna; mood
+history record/read/cap-20/khaali-reject; detect_mood
+bartav akshunna; taaza mood par EK-BAAR refer-back, 2+
+mood par silsila, 49h purane par koi block nahi; status
+payload me mood (aur bina mood ke purana payload);
+dashboard nodes + mood CSS + robot mood classes; dono
+clients me ek-ek hi WebSocket.
+node --check: app.js + robot.js OK. py_compile: main,
+settings, memory_store, connection_manager, gemini_live OK.
+Regression: test_v39_voice 28/28 (stub), test_v38_mouse
+30/30, test_v381_capability 11/11, test_updater_checksums
+4/4, test_chrome_only 5/5 (venv python). test_robot_pet
+76/77 - ekmatra fail usi test ki apni purani "version.txt
+3.39.0 hai" wali pin hai (har version-bump par wahi
+hota hai; bartav wala koi check fail nahi). Ek beech wala
+robot /robot-status seed-fetch robot_pet ke v3.37 niyam
+se takraya to hata diya gaya - robot mood sirf apne /ws
+status se leta hai.
+FAKE-INSTALL PROOF: neeche addendum me (stub + live).
+SACHAAI: emotional lehja asal me kaisa lagta hai aur
+chehre ke rang laptop par kaise dikhte hain, ye owner ke
+restart karke sunne/dekhne se hi pakka hoga.

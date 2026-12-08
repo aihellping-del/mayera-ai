@@ -84,8 +84,14 @@ class ConnectionManager:
             # Client went away mid-send; the receive loop will clean up.
             pass
 
-    async def send_status(self, state, message=""):
-        await self.send_json({"type": "status", "state": state, "message": message})
+    async def send_status(self, state, message="", mood=None):
+        # v3.40: mood (sirf 'udaas'/'khush'/'') saath ja sakta hai -
+        # HUD/robot ka chehra isse rang badalta hai. Purane client
+        # ke liye mood=None par payload bilkul purana jaisa.
+        payload = {"type": "status", "state": state, "message": message}
+        if mood is not None:
+            payload["mood"] = mood
+        await self.send_json(payload)
 
     async def send_audio(self, pcm_bytes):
         """Non-blocking: enqueue for the sender task and return at

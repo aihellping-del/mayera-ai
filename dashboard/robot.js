@@ -131,8 +131,23 @@ function refreshVisual() {
   setVisual(mapServerState(serverState));
 }
 
-function setState(state, message) {
+/* v3.40 Emotional Core: server har status ke saath asal
+   pehchana mood bhejta hai ('khush'/'udaas'/''). Robot ka
+   chehra usi se rang badalta hai - SIRF visual (gaal, core,
+   bob ki raftaar); isse koi awaaz ya khud-boli NAHI banti,
+   aur koi dusra socket bhi nahi khulta. */
+let serverMood = "";
+function setMood(mood) {
+  const next = (mood === "khush" || mood === "udaas") ? mood : "";
+  if (next === serverMood) return;
+  serverMood = next;
+  stage.classList.toggle("mood-khush", next === "khush");
+  stage.classList.toggle("mood-udaas", next === "udaas");
+}
+
+function setState(state, message, mood) {
   serverState = state;
+  if (mood !== undefined) setMood(mood);
   if (message) statusText.textContent = message;
   refreshVisual();
 }
@@ -154,7 +169,7 @@ function connectWS() {
     if (typeof ev.data === "string") {
       let msg;
       try { msg = JSON.parse(ev.data); } catch { return; }
-      if (msg.type === "status") setState(msg.state, msg.message);
+      if (msg.type === "status") setState(msg.state, msg.message, msg.mood);
       else if (msg.type === "interrupted") flushPlayback();
       else if (msg.type === "ptt") pttHeld = !!msg.active;
       else if (msg.type === "confirm") showConfirm(msg.id, msg.text);
@@ -439,5 +454,10 @@ $("confirmNo").addEventListener("click", () => answerConfirm(false));
     pttEnabled = s.push_to_talk === "1";
   } catch {}
 })();
+
+// v3.40 note: mood robot ko uske APNE /ws status sandeshon
+// se milta hai (msg.mood) - /robot-status ka aaina yahan
+// jaan-boojh kar istemal NAHI hota (v3.37 ka niyam: robot
+// khud client hai, mirror par nirbhar nahi).
 
 connectWS();

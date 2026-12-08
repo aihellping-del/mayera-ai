@@ -74,6 +74,11 @@ class MemoryStore:
                     due_at REAL NOT NULL,
                     done INTEGER NOT NULL DEFAULT 0
                 );
+                CREATE TABLE IF NOT EXISTS mood_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    mood TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                );
                 """
             )
             for k, v in DEFAULT_SETTINGS.items():
@@ -202,6 +207,46 @@ class MemoryStore:
                 self._db.execute(
                     "UPDATE reminders SET done = 1 WHERE id = ?", (rid,))
             return len(ids)
+
+    # ------------------------------------------------------------------
+    # mood history (v3.40): v3.2 se sirf AAKHRI mood (last_mood
+    # setting) yaad rehta tha - ab chhoti si history bhi rehti hai
+    # (sabse naye 20), taaki JARVIS "pichhle dino tum thake hue /
+    # udaas lag rahe the" jaisi baat sach me, bina banaye, keh
+    # sake. Mood sirf wahi darj hota hai jo main.detect_mood ne
+    # Golu ki asal boli se pehchana ho - andaza kabhi nahi.
+    # ------------------------------------------------------------------
+    MOOD_HISTORY_KEEP = 20
+
+    def record_mood(self, mood):
+        mood = (mood or "").strip()
+        if not mood:
+            return None
+        with self._lock, self._db:
+            cur = self._db.execute(
+                "INSERT INTO mood_history (mood, created_at) VALUES (?, ?)",
+                (mood, time.time()),
+            )
+            self._db.execute(
+                "DELETE FROM mood_history WHERE id NOT IN "
+                "(SELECT id FROM mood_history ORDER BY id DESC LIMIT ?)",
+                (self.MOOD_HISTORY_KEEP,),
+            )
+            return cur.lastrowid
+
+    def mood_history(self, limit=5):
+        """Sabse naye pehle: [{'mood': ..., 'created_at': ...}]."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT mood, created_at FROM mood_history "
+                "ORDER BY id DESC LIMIT ?",
+                (max(1, int(limit)),),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def last_mood_entry(self):
+        hist = self.mood_history(limit=1)
+        return hist[0] if hist else None
 
     # ------------------------------------------------------------------
     # conversation checkpoint
